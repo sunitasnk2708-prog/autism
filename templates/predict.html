@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Predict - Autism Detection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-8">
+        <div class="glass-card p-5 animate__animated animate__fadeInUp">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Facial Autism Detection</h2>
+                <p class="text-muted">Upload a clear front-facing photo of the child for analysis.</p>
+            </div>
+
+            <form action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data" class="text-center">
+                <div class="upload-area border-2 border-dashed rounded-4 p-5 mb-4 bg-light" id="drop-area">
+                    <i class="fa-solid fa-cloud-arrow-up fa-3x text-primary mb-3"></i>
+                    <h4>Click or Drag & Drop</h4>
+                    <p class="text-muted small">Supports JPG, PNG (Max 5MB)</p>
+                    <input type="file" name="file" id="fileElem" class="d-none" onchange="handleFiles(this.files)"
+                        required>
+                    <button type="button" class="btn btn-outline-primary mt-2"
+                        onclick="document.getElementById('fileElem').click()">Select Photo</button>
+                    <div id="file-name" class="mt-3 fw-bold text-success"></div>
+                </div>
+
+                <div class="alert alert-info border-0 shadow-sm mb-4 text-start">
+                    <i class="fa-solid fa-circle-info me-2"></i>
+                    <strong>Important:</strong> Ensure the face is clearly visible, well-lit, and not obstructed by
+                    hair, glasses, or masks.
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom w-100 py-3 fw-bold">Start AI Analysis</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function handleFiles(files) {
+        if (files.length > 0) {
+            document.getElementById('file-name').innerText = "Selected: " + files[0].name;
+        }
+    }
+</script>
+{% endblock %}

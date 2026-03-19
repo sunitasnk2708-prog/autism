@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Autism Detection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-5">
+        <div class="glass-card p-5 animate__animated animate__zoomIn">
+            <h2 class="fw-bold mb-4 text-center">Create Account</h2>
+            <form action="{{ url_for('signup') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="example@gmail.com" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Create strong password"
+                        required>
+                </div>
+                <button type="submit" class="btn btn-primary-custom w-100 py-2 mb-3">Register</button>
+                <div class="text-center">
+                    <p class="text-muted small">Already have an account? <a href="{{ url_for('login') }}"
+                            class="text-primary text-decoration-none">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

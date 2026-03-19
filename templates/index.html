@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Autism Detection System{% endblock %}
+
+{% block head %}
+<style>
+    .hero-section {
+        padding: 6rem 0;
+        background: radial-gradient(circle at 90% 10%, rgba(79, 70, 229, 0.05) 0%, transparent 40%);
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 2rem;
+        background: linear-gradient(90deg, #1e293b, #4f46e5);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .service-card {
+        padding: 2.5rem;
+        border: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        height: 100%;
+    }
+
+    .service-card:hover {
+        transform: translateY(-10px);
+        background: #fff;
+    }
+
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        background: #eef2ff;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        color: #4f46e5;
+        font-size: 1.5rem;
+    }
+
+    #about {
+        padding: 5rem 0;
+    }
+
+    .contact-form {
+        max-width: 800px;
+        margin: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center text-lg-start animate__animated animate__fadeIn">
+    <div class="row align-items-center">
+        <div class="col-lg-6 mb-5 mb-lg-0">
+            <h1 class="hero-title animate__animated animate__slideInLeft">Empowering Families through AI Assessment</h1>
+            <p class="lead text-muted mb-4 animate__animated animate__fadeIn animate__delay-1s">
+                Our advanced facial analysis tool provides early screening for autism, helping you understand your
+                child's developmental needs with 95%+ accuracy.
+            </p>
+            <div
+                class="d-flex gap-3 justify-content-center justify-content-lg-start animate__animated animate__fadeInUp animate__delay-1s">
+                <a href="{{ url_for('signup') }}" class="btn btn-primary-custom px-4 py-3">Get Started Free</a>
+                <a href="#about" class="btn btn-outline-secondary px-4 py-3">Learn More</a>
+            </div>
+        </div>
+        <div class="col-lg-6 text-center">
+            <img src="https://i.ytimg.com/vi/08RWSXiWpzU/maxresdefault.jpg"
+                alt="AI Health" class="img-fluid rounded-4 shadow animate__animated animate__zoomIn">
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section id="services" class="py-5">
+    <div class="text-center mb-5">
+        <h6 class="text-primary fw-bold text-uppercase">Our Services</h6>
+        <h2 class="fw-bold section-title">How We Help You</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4 animate__animated animate__fadeInUp">
+            <div class="glass-card service-card">
+                <div class="icon-box"><i class="fa-solid fa-camera"></i></div>
+                <h4 class="fw-bold">Facial Analysis</h4>
+                <p class="text-muted">Upload a photo to receive a preliminary screening based on advanced facial
+                    landmark technology.</p>
+            </div>
+        </div>
+        <div class="col-md-4 animate__animated animate__fadeInUp animate__delay-1s">
+            <div class="glass-card service-card">
+                <div class="icon-box"><i class="fa-solid fa-brain"></i></div>
+                <h4 class="fw-bold">AI Recommendations</h4>
+                <p class="text-muted">Receive personalized diet plans, exercise routines, and medical advice based on
+                    detection results.</p>
+            </div>
+        </div>
+        <div class="col-md-4 animate__animated animate__fadeInUp animate__delay-2s">
+            <div class="glass-card service-card">
+                <div class="icon-box"><i class="fa-solid fa-file-pdf"></i></div>
+                <h4 class="fw-bold">Report History</h4>
+                <p class="text-muted">Keep track of all assessments with downloadable PDF reports for easy sharing with
+                    medical professionals.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="bg-white rounded-5 my-5">
+    <div class="container px-5">
+        <div class="row gx-5 align-items-center">
+            <div class="col-lg-6">
+                <img src="https://img.freepik.com/free-vector/hand-drawn-puzzle-day-illustration_23-2148811438.jpg"
+                    class="img-fluid" alt="About Us">
+            </div>
+            <div class="col-lg-6">
+                <h2 class="fw-bold mb-4">Dedicated to Neurodiversity</h2>
+                <p class="text-muted">Our platform was built by a team of researchers and developers passionate about
+                    accessible healthcare. By leveraging machine learning, we aim to reduce the barriers to early autism
+                    screening worldwide.</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i> Free Accessibility</li>
+                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i> Scientific Accuracy</li>
+                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i> Private & Secure Data
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-5">
+    <div class="glass-card p-5 contact-form animate__animated animate__fadeIn">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Contact Our Support</h2>
+            <p class="text-muted">Have questions? We're here to help you every step of the way.</p>
+        </div>
+        <form action="{{ url_for('contact') }}" method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Name</label>
+                    <input type="text" name="name" class="form-control rounded-3" placeholder="Enter your name"
+                        required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" name="email" class="form-control rounded-3" placeholder="Enter your email"
+                        required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Subject</label>
+                    <input type="text" name="subject" class="form-control rounded-3" placeholder="How can we help?"
+                        required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Message</label>
+                    <textarea name="message" class="form-control rounded-3" rows="4"
+                        placeholder="Type your message here..." required></textarea>
+                </div>
+                <div class="col-12 text-center mt-4">
+                    <button type="submit" class="btn btn-primary-custom px-5 py-2">Send Message</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

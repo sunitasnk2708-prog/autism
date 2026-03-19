@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Autism Detection{% endblock %}
+
+{% block content %}
+<div class="row py-5">
+    <div class="col-md-4 mb-4">
+        <div class="glass-card p-4 text-center animate__animated animate__fadeInLeft">
+            <img src="{{ url_for('static', filename='profiles/' + current_user.profile_pic) }}"
+                class="rounded-circle shadow mb-3"
+                style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #fff;">
+            <h4 class="fw-bold mb-1">{{ current_user.username }}</h4>
+            <p class="text-muted">{{ current_user.role|capitalize }}</p>
+            <div
+                class="badge {% if current_user.is_approved %}bg-success{% else %}bg-warning text-dark{% endif %} mb-3">
+                {% if current_user.is_approved %}Account Approved{% else %}Pending Approval{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="glass-card p-5 animate__animated animate__fadeInRight">
+            <h3 class="fw-bold mb-4">Edit Profile</h3>
+            <form action="{{ url_for('profile') }}" method="POST" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Username</label>
+                        <input type="text" name="username" class="form-control" value="{{ current_user.username }}"
+                            required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control" value="{{ current_user.email }}" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Update Profile Picture</label>
+                        <input type="file" name="profile_pic" class="form-control" accept="image/*">
+                    </div>
+                    <hr class="my-4">
+                    <h5 class="fw-bold">Security Settings</h5>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">New Password (Leave blank to keep current)</label>
+                        <input type="password" name="new_password" class="form-control" placeholder="••••••••">
+                    </div>
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary-custom px-4 py-2">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}History - Autism Detection{% endblock %}
+
+{% block content %}
+<div class="py-5 animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Assessment History</h2>
+        <div class="text-muted small">Total Records: {{ history|length }}</div>
+    </div>
+
+    {% if history %}
+    <div class="glass-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Date</th>
+                        {% if current_user.role == 'admin' %}<th>User</th>{% endif %}
+                        <th>Image</th>
+                        <th>Risk Analysis</th>
+                        <th>Confidence</th>
+                        <th class="text-end pe-4">Report</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in history %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-bold">{{ record.timestamp.strftime('%d %b %Y') }}</div>
+                            <div class="small text-muted">{{ record.timestamp.strftime('%H:%M') }}</div>
+                        </td>
+                        {% if current_user.role == 'admin' %}
+                        <td>{{ record.author.username }}</td>
+                        {% endif %}
+                        <td>
+                            <img src="{{ url_for('static', filename='uploads/' + record.filename) }}"
+                                class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
+                        </td>
+                        <td>
+                            {% set risk = record.risk_level %}
+                            <span class="badge px-3 py-2
+                                {% if risk == 'High' %}bg-danger text-white
+                                {% elif risk == 'Medium' %}bg-warning text-dark
+                                {% else %}bg-success text-white{% endif %}">
+                                {{ risk }} Risk
+                            </span>
+                            <div class="small text-muted mt-1">{{ record.label }}</div>
+                        </td>
+                        <td>{{ record.confidence }}</td>
+                        <td class="text-end pe-4">
+                            <a href="{{ url_for('download_pdf', pred_id=record.id) }}"
+                                class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                <i class="fa-solid fa-download me-1"></i> PDF
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="glass-card p-5 text-center">
+        <i class="fa-solid fa-folder-open fa-3x text-muted mb-3"></i>
+        <h4>No history found</h4>
+        <p class="text-muted">You haven't conducted any assessments yet.</p>
+        <a href="{{ url_for('predict') }}" class="btn btn-primary-custom mt-2">Start First Test</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

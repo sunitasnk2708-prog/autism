@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Autism Detection{% endblock %}
+
+{% block content %}
+<div class="py-5 animate__animated animate__fadeIn">
+    <h2 class="fw-bold mb-4">Admin Overview</h2>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="glass-card p-4 text-center border-bottom border-4 border-primary">
+                <i class="fa-solid fa-users fa-2x text-primary mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ total_users }}</h3>
+                <p class="text-muted small mb-0">Total Patients</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card p-4 text-center border-bottom border-4 border-warning">
+                <i class="fa-solid fa-user-clock fa-2x text-warning mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ pending_users }}</h3>
+                <p class="text-muted small mb-0">Pending Approvals</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card p-4 text-center border-bottom border-4 border-info">
+                <i class="fa-solid fa-vial fa-2x text-info mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ total_tests }}</h3>
+                <p class="text-muted small mb-0">Tests Conducted</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('view_queries') }}" class="text-decoration-none">
+                <div class="glass-card p-4 text-center border-bottom border-4 border-success h-100 transition-up">
+                    <i class="fa-solid fa-message fa-2x text-success mb-2"></i>
+                    <h3 class="fw-bold mb-0 text-dark">{{ contact_queries }}</h3>
+                    <p class="text-muted small mb-0">Support Queries</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- User Management Section -->
+    <div class="glass-card mt-5">
+        <div class="p-4 border-bottom">
+            <h5 class="fw-bold mb-0">Patient Management</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">User Details</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ url_for('static', filename='profiles/' + user.profile_pic) }}"
+                                    class="profile-thumb me-3">
+                                <div>
+                                    <div class="fw-bold">{{ user.username }}</div>
+                                    <div class="small text-muted">{{ user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if user.is_approved %}
+                            <span class="badge bg-success-subtle text-success px-3 py-2">Approved</span>
+                            {% else %}
+                            <span class="badge bg-warning-subtle text-warning px-3 py-2">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            {% if not user.is_approved %}
+                            <a href="{{ url_for('approve_user', user_id=user.id) }}"
+                                class="btn btn-sm btn-success me-2">Approve</a>
+                            {% endif %}
+                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                data-bs-target="#notifModal{{ user.id }}">
+                                <i class="fa-solid fa-paper-plane"></i> Notify
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Prediction Trends</h5>
+                    <a href="{{ url_for('history') }}"
+                        class="btn btn-sm btn-link text-primary text-decoration-none">View All History</a>
+                </div>
+                <canvas id="trendsChart" style="max-height: 200px;"></canvas>
+                <div class="text-center mt-3">
+                    <p class="small text-muted font-italic">Visual insights coming soon...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for user in users %}
+<!-- Notification Modal -->
+<div class="modal fade" id="notifModal{{ user.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold">Send Notification to {{ user.username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('send_notif') }}" method="POST">
+                <div class="modal-body">
+                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Message</label>
+                        <textarea name="message" class="form-control" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom px-4">Send Message</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

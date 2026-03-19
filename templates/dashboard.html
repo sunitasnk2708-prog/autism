@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Autism Detection{% endblock %}
+
+{% block content %}
+<div class="py-5 animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">My Dashboard</h2>
+        <a href="{{ url_for('exam') }}" class="btn btn-primary-custom" title="Start by taking a visual assessment">
+            <i class="fa-solid fa-play me-2"></i>New Assessment
+        </a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="glass-card p-4 text-center border-bottom border-4 border-primary">
+                <i class="fa-solid fa-vial fa-2x text-primary mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ total_tests }}</h3>
+                <p class="text-muted small mb-0">Assessments Conducted</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="glass-card p-4 text-center border-bottom border-4 border-info">
+                <i class="fa-solid fa-bell fa-2x text-info mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ unread_notifs }}</h3>
+                <p class="text-muted small mb-0">Unread Notifications</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links Row -->
+    <div class="row g-4">
+        <div class="col-md-4 text-center">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-center">
+                <i class="fa-solid fa-history fa-2x text-secondary mb-3"></i>
+                <h5>View History</h5>
+                <p class="small text-muted">Review all your previous assessment results and download PDF reports.</p>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-sm mt-auto">Go to History</a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-center">
+                <i class="fa-solid fa-user-edit fa-2x text-secondary mb-3"></i>
+                <h5>Update Profile</h5>
+                <p class="small text-muted">Change your profile picture, update your email, or reset your password.</p>
+                <a href="{{ url_for('profile') }}" class="btn btn-outline-primary btn-sm mt-auto">Edit Profile</a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-center">
+                <i class="fa-solid fa-inbox fa-2x text-secondary mb-3"></i>
+                <h5>Messages</h5>
+                <p class="small text-muted">Check notifications and updates sent directly by the administrators.</p>
+                <a href="{{ url_for('view_notifications') }}" class="btn btn-outline-primary btn-sm mt-auto">View
+                    Inbox</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

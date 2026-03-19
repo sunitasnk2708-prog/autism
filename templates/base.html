@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Autism Detection System{% endblock %}</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --primary-bg: #f8fafc;
+            --navbar-bg: rgba(255, 255, 255, 0.8);
+            --accent-color: #4f46e5;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background-color: var(--navbar-bg);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: var(--text-main) !important;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-color) !important;
+        }
+
+        .btn-primary-custom {
+            background-color: var(--accent-color);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        footer {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 4rem 1rem 1rem;
+        }
+
+        .profile-thumb {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-color);
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold text-indigo" href="{{ url_for('index') }}">
+                <i class="fa-solid fa-face-smile-beam me-2 text-primary"></i>AutismDetect
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#services">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#contact">Contact</a></li>
+
+                    {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'user' %}
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn btn-primary-custom" href="{{ url_for('predict') }}">
+                            <i class="fa-solid fa-vial me-2"></i>Test Now
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item dropdown ms-3">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown"
+                            role="button" data-bs-toggle="dropdown">
+                            <img src="{{ url_for('static', filename='profiles/' + current_user.profile_pic) }}"
+                                class="profile-thumb me-2">
+                            {{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}">Edit Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('history') }}">Test History</a></li>
+                            {% if current_user.role == 'user' %}
+                            <li><a class="dropdown-item d-flex justify-content-between align-items-center"
+                                    href="{{ url_for('view_notifications') }}">
+                                    Notifications
+                                    <span class="badge bg-danger rounded-pill">{{
+                                        current_user.notifications|selectattr('is_read', 'equalto', false)|list|length
+                                        }}</span>
+                                </a></li>
+                            {% endif %}
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item ms-lg-3"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+                    <li class="nav-item ms-lg-2"><a class="btn btn-primary-custom" href="{{ url_for('signup') }}">Join
+                            Now</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show animate__animated animate__fadeInDown"
+            role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Floating Chatbot -->
+    <div id="chat-widget" class="fixed-bottom p-3" style="z-index: 1000; right: 20px; left: auto; bottom: 80px;">
+        <button id="chat-toggle" class="btn btn-primary rounded-circle shadow-lg" style="width: 60px; height: 60px;">
+            <i class="fa-solid fa-robot fa-xl"></i>
+        </button>
+        <div id="chat-window" class="glass-card d-none animate__animated animate__fadeInUp"
+            style="width: 350px; height: 450px; position: absolute; bottom: 70px; right: 0;">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-primary text-white"
+                style="border-radius: 16px 16px 0 0;">
+                <h6 class="mb-0">Gemini Health Assistant</h6>
+                <button class="btn btn-sm text-white"
+                    onclick="document.getElementById('chat-window').classList.add('d-none')"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+            <div id="chat-messages" class="p-3 overflow-auto" style="height: 320px;">
+                <div class="alert alert-light small mb-2">Hello! I'm your AI health assistant. How can I help you today?
+                </div>
+            </div>
+            <div class="p-2 border-top">
+                <div class="input-group">
+                    <input type="text" id="chat-input" class="form-control form-control-sm"
+                        placeholder="Type a message...">
+                    <button class="btn btn-primary btn-sm" id="chat-send"><i
+                            class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">AutismDetect</h5>
+                    <p class="text-muted small">Leading the way in AI-driven developmental health assessment. Our tool
+                        provides early insights using advanced facial landmark analysis.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-decoration-none text-info">Privacy Policy</a></li>
+                        <li><a href="#" class="text-decoration-none text-info">Terms of Service</a></li>
+                        <li><a href="#" class="text-decoration-none text-info">FAQs</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Follow Us</h5>
+                    <div class="d-flex gap-3 h4">
+                        <i class="fa-brands fa-twitter"></i>
+                        <i class="fa-brands fa-linkedin"></i>
+                        <i class="fa-brands fa-facebook"></i>
+                    </div>
+                </div>
+            </div>
+            <hr class="mt-4 border-secondary">
+            <p class="text-center text-muted small pb-2">&copy; 2023 AutismDetect AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('chat-toggle').addEventListener('click', function () {
+            document.getElementById('chat-window').classList.toggle('d-none');
+        });
+
+        document.getElementById('chat-send').addEventListener('click', function () {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML += `<div class="text-end small"><span class="bg-primary text-white p-2 rounded d-inline-block mb-2">${msg}</span></div>`;
+            input.value = '';
+
+            fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    chatMessages.innerHTML += `<div class="small"><span class="bg-light p-2 rounded d-inline-block mb-2">${data.reply}</span></div>`;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Autism Detection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-5">
+        <div class="glass-card p-5 animate__animated animate__zoomIn">
+            <h2 class="fw-bold mb-4 text-center">Welcome Back</h2>
+            <form action="{{ url_for('login') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i
+                                class="fa-solid fa-user text-muted"></i></span>
+                        <input type="text" name="username" class="form-control border-start-0 ps-0"
+                            placeholder="Username" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label fw-semibold">Password</label>
+                        <a href="{{ url_for('forgot_password') }}" class="small text-decoration-none">Forgot?</a>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i
+                                class="fa-solid fa-lock text-muted"></i></span>
+                        <input type="password" name="password" class="form-control border-start-0 ps-0"
+                            placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary-custom w-100 py-2 mb-3">Sign In</button>
+                <div class="text-center">
+                    <p class="text-muted small">Don't have an account? <a href="{{ url_for('signup') }}"
+                            class="text-primary text-decoration-none">Sign up</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

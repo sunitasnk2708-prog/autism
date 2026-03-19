@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Perception Assessment | Autism Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #2A2D3E;
+            --bg: #1a1a2e;
+            --text: #e0e0e0;
+            --card: #16213e;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #6C63FF, #FF6584);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            margin: 0 auto;
+            width: 300px;
+            /* Initial Size */
+            height: 300px;
+        }
+
+        .tile {
+            background-color: var(--primary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .tile:hover {
+            transform: scale(0.95);
+        }
+
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .btn-start {
+            background: linear-gradient(45deg, #6C63FF, #FF6584);
+            border: none;
+            padding: 15px 40px;
+            color: white;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.4);
+            transition: transform 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+        }
+
+        #timer-bar {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            margin-top: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+            display: none;
+        }
+
+        #timer-fill {
+            height: 100%;
+            width: 100%;
+            background: #FF6584;
+            transition: width 1s linear;
+        }
+
+        /* Overlay for results */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #333;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="welcome-screen">
+        <h1 class="animate__animated animate__fadeInDown">Visual Assessment</h1>
+        <p class="animate__animated animate__fadeInUp">Identify the tile with a slightly different color. Speed and
+            accuracy matter.</p>
+        <button class="btn-start animate__animated animate__pulse animate__infinite" onclick="startGame()">Start
+            Assessment</button>
+    </div>
+
+    <div class="container" id="game-screen" style="display: none;">
+        <div class="info-panel">
+            <span>Score: <span id="score">0</span></span>
+            <span>Level: <span id="level">1</span></span>
+        </div>
+        <div id="game-board"></div>
+        <div id="timer-bar">
+            <div id="timer-fill"></div>
+        </div>
+    </div>
+
+    <div id="loading-overlay">
+        <div class="loader"></div>
+        <p style="margin-top: 20px;">Analyzing patterns...</p>
+    </div>
+
+    <form id="submit-form" action="/submit_exam" method="POST" style="display: none;">
+        <input type="hidden" name="score" id="final-score">
+    </form>
+
+    <script>
+        let level = 1;
+        let score = 0;
+        let timeLeft = 45; // 45 seconds total
+        let timerInterval;
+
+        const board = document.getElementById('game-board');
+        const scoreDisplay = document.getElementById('score');
+        const levelDisplay = document.getElementById('level');
+        const timerFill = document.getElementById('timer-fill');
+
+        function startGame() {
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('timer-bar').style.display = 'block';
+
+            level = 1;
+            score = 0;
+            timeLeft = 30;
+            updateDisplay();
+            generateLevel();
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const percent = (timeLeft / 30) * 100;
+                timerFill.style.width = percent + '%';
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function generateLevel() {
+            board.innerHTML = '';
+
+            // Grid size grows with level
+            const size = Math.min(Math.ceil(level / 2) + 1, 6); // Starts at 2x2, max 6x6
+            board.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+            const numTiles = size * size;
+
+            // Generate Base Color (High contrast distinct colors)
+            // Use simple bright colors only
+            const hues = [0, 60, 120, 180, 240, 300]; // Red, Yellow, Green, Cyan, Blue, Magenta
+            const baseHue = hues[Math.floor(Math.random() * hues.length)];
+            const baseLightness = 50;
+
+            // Difficulty: difference is brightness
+            // Starts huge (easy), gets slightly harder but never impossible
+            const diff = Math.max(40 - (level * 2), 20);
+
+            const targetIndex = Math.floor(Math.random() * numTiles);
+
+            for (let i = 0; i < numTiles; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+
+                if (i === targetIndex) {
+                    // Make this tile different (Lighter)
+                    tile.style.backgroundColor = `hsl(${baseHue}, 100%, ${baseLightness + diff}%)`;
+                    tile.onclick = () => handleSelection(true);
+                } else {
+                    tile.style.backgroundColor = `hsl(${baseHue}, 100%, ${baseLightness}%)`;
+                    // Wrong click -> Advance without score
+                    tile.onclick = () => handleSelection(false);
+                }
+
+                board.appendChild(tile);
+            }
+        }
+
+        function handleSelection(isCorrect) {
+            if (isCorrect) {
+                score += 10 + (level * 2); // Bonus for higher levels
+            }
+            level++;
+            updateDisplay();
+            generateLevel();
+        }
+
+        function updateDisplay() {
+            scoreDisplay.innerText = score;
+            levelDisplay.innerText = level;
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            document.getElementById('loading-overlay').style.display = 'flex';
+
+            // Normalize score to 0-100 logic (approx)
+            // If user reaches level 2-3, that's decent. Level 5+ is high.
+            // Let's count score range: 0 to ~200.
+            // We'll cap it at 100 for the backend.
+            let finalScore = Math.min(score, 100);
+            document.getElementById('final-score').value = finalScore;
+
+            // Wait 1.5s for effect then submit
+            setTimeout(() => {
+                document.getElementById('submit-form').submit();
+            }, 1500);
+        }
+    </script>
+</body>
+
+</html>

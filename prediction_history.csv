@@ -1,0 +1,8 @@
+Filename,Prediction,Confidence
+21.jpg,Autistic,97.00%
+21.jpg,Autistic,97.00%
+21.jpg,Autistic,82.68%
+b.jpg,Autistic,82.00%
+a.jpg,Non-Autistic,96.00%
+c.jpg,Autistic,97.00%
+c.jpg,Autistic,97.00%

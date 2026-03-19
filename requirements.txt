@@ -1,0 +1,12 @@
+flask
+flask-bcrypt
+flask-login
+flask-sqlalchemy
+opencv-python
+numpy
+pandas
+joblib
+reportlab
+python-dotenv
+scikit-learn
+flask-mail
